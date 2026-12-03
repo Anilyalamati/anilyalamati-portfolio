@@ -1,6 +1,9 @@
 import { cn } from '../../lib/cn';
 
 const IVORY = '#eeebda';
+const CHAMPAGNE = '#e8d2b5';
+const MUTED = '#a5a79b';
+const BURGUNDY = '#590907';
 
 function EasyTripPattern() {
   return (
@@ -134,9 +137,112 @@ function ExperimentsPattern() {
   );
 }
 
+function GodavariPattern() {
+  return (
+    <svg viewBox="0 0 400 260" className="h-full w-full" aria-hidden="true">
+      <path
+        d="M 0 185 C 90 155, 160 215, 250 175 C 315 145, 360 165, 400 150"
+        stroke={CHAMPAGNE}
+        strokeOpacity="0.28"
+        strokeWidth="2"
+        fill="none"
+      />
+      <path
+        d="M 0 205 C 95 175, 165 230, 255 192 C 320 164, 362 182, 400 168"
+        stroke={MUTED}
+        strokeOpacity="0.22"
+        fill="none"
+      />
+      <g stroke={CHAMPAGNE} strokeOpacity="0.32" fill="none">
+        <circle cx="200" cy="118" r="30" />
+        <circle cx="200" cy="118" r="60" strokeDasharray="3 6" />
+        <circle cx="200" cy="118" r="92" strokeOpacity="0.18" />
+      </g>
+      <circle cx="200" cy="118" r="14" fill={BURGUNDY} fillOpacity="0.85" stroke={CHAMPAGNE} strokeWidth="1.5" />
+      <circle cx="200" cy="118" r="4" fill={IVORY} />
+      <g stroke={IVORY} strokeOpacity="0.35">
+        <line x1="200" y1="118" x2="112" y2="74" strokeDasharray="2 5" />
+        <line x1="200" y1="118" x2="292" y2="80" strokeDasharray="2 5" />
+        <line x1="200" y1="118" x2="286" y2="162" strokeDasharray="2 5" />
+      </g>
+      <circle cx="112" cy="74" r="4.5" fill={CHAMPAGNE} />
+      <circle cx="292" cy="80" r="4.5" fill={CHAMPAGNE} />
+      <circle cx="286" cy="162" r="4.5" fill={IVORY} fillOpacity="0.8" />
+    </svg>
+  );
+}
+
+function QuizPattern() {
+  return (
+    <svg viewBox="0 0 400 260" className="h-full w-full" aria-hidden="true">
+      <rect x="64" y="42" width="272" height="176" rx="14" stroke={IVORY} strokeOpacity="0.24" fill={IVORY} fillOpacity="0.03" />
+      <line x1="88" y1="74" x2="220" y2="74" stroke={CHAMPAGNE} strokeOpacity="0.65" strokeWidth="3" strokeLinecap="round" />
+      <line x1="88" y1="90" x2="176" y2="90" stroke={MUTED} strokeOpacity="0.4" strokeWidth="2" strokeLinecap="round" />
+      {[0, 1, 2].map((row) => {
+        const y = 114 + row * 30;
+        const selected = row === 1;
+        return (
+          <g key={row}>
+            <rect
+              x="88"
+              y={y}
+              width="148"
+              height="20"
+              rx="6"
+              stroke={selected ? CHAMPAGNE : IVORY}
+              strokeOpacity={selected ? 0.75 : 0.22}
+              fill={selected ? CHAMPAGNE : 'transparent'}
+              fillOpacity={selected ? 0.14 : 0}
+            />
+            <circle cx="101" cy={y + 10} r="3.5" fill={selected ? CHAMPAGNE : IVORY} fillOpacity={selected ? 0.95 : 0.35} />
+          </g>
+        );
+      })}
+      <circle cx="288" cy="138" r="28" stroke={IVORY} strokeOpacity="0.18" strokeWidth="4" fill="none" />
+      <circle
+        cx="288"
+        cy="138"
+        r="28"
+        stroke={CHAMPAGNE}
+        strokeOpacity="0.85"
+        strokeWidth="4"
+        strokeDasharray="132 44"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="288" cy="138" r="5" fill={IVORY} />
+    </svg>
+  );
+}
+
+function StudentPattern() {
+  return (
+    <svg viewBox="0 0 400 260" className="h-full w-full" aria-hidden="true">
+      <rect x="54" y="44" width="292" height="172" rx="12" stroke={IVORY} strokeOpacity="0.22" fill={IVORY} fillOpacity="0.02" />
+      <rect x="74" y="64" width="84" height="36" rx="8" stroke={CHAMPAGNE} strokeOpacity="0.45" fill={CHAMPAGNE} fillOpacity="0.08" />
+      <rect x="172" y="64" width="84" height="36" rx="8" stroke={IVORY} strokeOpacity="0.2" fill="none" />
+      <rect x="270" y="64" width="56" height="36" rx="8" stroke={IVORY} strokeOpacity="0.2" fill="none" />
+      {[0, 1, 2].map((row) => {
+        const y = 118 + row * 28;
+        return (
+          <g key={row}>
+            <line x1="74" y1={y} x2="326" y2={y} stroke={IVORY} strokeOpacity="0.14" />
+            <circle cx="88" cy={y + 14} r="5" fill={row === 0 ? CHAMPAGNE : MUTED} fillOpacity="0.7" />
+            <line x1="106" y1={y + 14} x2="216" y2={y + 14} stroke={IVORY} strokeOpacity="0.42" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="256" y1={y + 14} x2="314" y2={y + 14} stroke={CHAMPAGNE} strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 const PATTERNS: Record<string, React.ComponentType> = {
   easytrip: EasyTripPattern,
+  godavari: GodavariPattern,
   deepdetect: DeepDetectPattern,
+  quiz: QuizPattern,
+  student: StudentPattern,
   recommender: RecommenderPattern,
   devops: DevOpsPattern,
   experiments: ExperimentsPattern,

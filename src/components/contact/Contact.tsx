@@ -17,8 +17,6 @@ export function Contact() {
       <Container className="grid gap-14 lg:grid-cols-[0.8fr_1fr] lg:gap-20">
         <div>
           <SectionHeading
-            index="06"
-            eyebrow="Contact"
             title="Let's talk."
             description="Questions, collaboration ideas, or feedback on these projects — feel free to reach out."
           />

@@ -46,10 +46,17 @@ export interface Project {
   caveat?: string;
 }
 
+export interface CertificationDetail {
+  label: string;
+  value: string;
+}
+
 export interface Certification {
+  id: string;
   title: string;
+  category: string;
   issuer: string;
-  date?: string;
-  url?: string;
-  image?: string;
+  image: string;
+  imageAlt: string;
+  details: CertificationDetail[];
 }

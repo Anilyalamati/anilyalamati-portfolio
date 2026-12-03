@@ -8,8 +8,6 @@ export function About() {
       <Container className="grid gap-12 lg:grid-cols-[1fr_0.6fr] lg:gap-16">
         <div>
           <SectionHeading
-            index="01"
-            eyebrow="About"
             title="Student, builder, and a student of what actually works."
           />
           <div className="reveal-up max-w-2xl space-y-6 text-lg leading-relaxed text-ivory-dim">

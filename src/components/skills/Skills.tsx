@@ -12,8 +12,6 @@ export function Skills() {
     >
       <Container>
         <SectionHeading
-          index="02"
-          eyebrow="Skills"
           title="Tools I actually use."
           description="No percentage bars — just what's been put to work in real builds, organized by area."
         />

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Navbar } from './components/navigation/Navbar';
-import { CustomCursor } from './components/layout/CustomCursor';
+import { SpotlightCursor } from './components/layout/SpotlightCursor';
 import { Hero } from './components/hero/Hero';
 import { About } from './components/about/About';
 import { Skills } from './components/skills/Skills';
@@ -21,7 +21,7 @@ function App() {
         Skip to main content
       </a>
 
-      <CustomCursor />
+      <SpotlightCursor />
       <Navbar />
 
       <main id="main-content" ref={mainRef}>

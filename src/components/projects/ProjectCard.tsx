@@ -1,11 +1,9 @@
 import { useRef } from 'react';
-import type { MouseEvent } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Eye } from 'lucide-react';
 import type { Project } from '../../types';
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { cn } from '../../lib/cn';
 import { GithubIcon } from '../ui/BrandIcons';
+import { StarBorder } from '../ui/StarBorder';
 import { ProjectPreview } from './ProjectPreview';
 
 const statusStyles: Record<Project['status'], string> = {
@@ -14,167 +12,137 @@ const statusStyles: Record<Project['status'], string> = {
   pending: 'border-dashed border-ivory/25 text-ivory-faint',
 };
 
-const emptyChip =
-  'inline-flex items-center gap-1.5 rounded-full border border-dashed border-ivory/20 px-4 py-2 text-xs text-ivory-faint';
-
-function ProjectLinks({ project }: { project: Project }) {
-  const { liveUrl, repoUrl } = project;
-
-  return (
-    <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-ivory/10 pt-5">
-      {liveUrl && (
-        <a
-          href={liveUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex items-center gap-1.5 rounded-full bg-ivory px-4 py-2 text-xs font-medium text-indigo-950 transition-colors hover:bg-ivory-dim"
-        >
-          Live Demo
-          <ArrowUpRight size={14} aria-hidden="true" />
-          <span className="sr-only"> — {project.title} (opens in a new tab)</span>
-        </a>
-      )}
-
-      {repoUrl && (
-        <a
-          href={repoUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex items-center gap-1.5 rounded-full border border-ivory/25 px-4 py-2 text-xs font-medium text-ivory transition-colors hover:border-ivory"
-        >
-          <GithubIcon size={14} />
-          Source
-          <span className="sr-only"> — {project.title} (opens in a new tab)</span>
-        </a>
-      )}
-
-      {/* Graceful empty states: one quiet chip, never a dead link. */}
-      {liveUrl && !repoUrl && (
-        <span className={emptyChip}>
-          <GithubIcon size={14} />
-          Source coming soon
-        </span>
-      )}
-      {!liveUrl && !repoUrl && <span className={emptyChip}>Demo &amp; source links coming soon</span>}
-    </div>
-  );
+interface ProjectCardProps {
+  project: Project;
+  isCenter: boolean;
+  onSelect: () => void;
+  onInspect: (project: Project, triggerEl: HTMLElement | null) => void;
 }
 
-export function ProjectCard({ project }: { project: Project }) {
-  const cardRef = useRef<HTMLElement>(null);
-  const reduceMotion = usePrefersReducedMotion();
-  const featured = Boolean(project.featured);
-
-  const rotateXRaw = useMotionValue(0);
-  const rotateYRaw = useMotionValue(0);
-  const rotateX = useSpring(rotateXRaw, { stiffness: 220, damping: 22 });
-  const rotateY = useSpring(rotateYRaw, { stiffness: 220, damping: 22 });
-  const glowX = useTransform(rotateY, [-6, 6], [0, 100]);
-  const glowY = useTransform(rotateX, [6, -6], [0, 100]);
-  // Computed unconditionally (Rules of Hooks) even though the glow div
-  // it feeds is only rendered when motion isn't reduced.
-  const glowBackground = useTransform(
-    [glowX, glowY],
-    ([gx, gy]) => `radial-gradient(400px circle at ${gx}% ${gy}%, rgba(238,235,218,0.08), transparent 60%)`,
-  );
-
-  function handleMouseMove(event: MouseEvent<HTMLElement>) {
-    if (reduceMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    rotateYRaw.set((px - 0.5) * 10);
-    rotateXRaw.set((py - 0.5) * -10);
-  }
-
-  function handleMouseLeave() {
-    rotateXRaw.set(0);
-    rotateYRaw.set(0);
-  }
+export function ProjectCard({ project, isCenter, onSelect, onInspect }: ProjectCardProps) {
+  const inspectButtonRef = useRef<HTMLButtonElement>(null);
+  const visibleTech = project.tech.slice(0, 4);
+  const extraTechCount = project.tech.length - visibleTech.length;
 
   return (
-    // The scroll-reveal (GSAP) animates this wrapper; the hover tilt
-    // (Framer Motion) lives on the inner <article>. Keeping them on
-    // separate elements stops the two libraries fighting over `transform`.
-    <div className={cn('reveal-up', featured && 'xl:col-span-2')}>
-      <motion.article
-        ref={cardRef}
-        aria-labelledby={`project-${project.id}-title`}
-        style={reduceMotion ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="group relative h-full rounded-2xl border border-ivory/12 bg-ivory/[0.02] p-5 transition-colors duration-300 hover:border-ivory/30 sm:p-6"
-      >
-        {!reduceMotion && (
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{ background: glowBackground }}
-          />
-        )}
+    <article
+      aria-labelledby={`project-${project.id}-title`}
+      onClick={() => {
+        if (!isCenter) onSelect();
+      }}
+      className={cn(
+        'group relative flex h-full w-full flex-col rounded-2xl border p-4 backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-500 sm:p-5',
+        isCenter
+          ? 'border-ivory/35 bg-gradient-to-b from-indigo-900/95 via-indigo-950/92 to-indigo-950/98 shadow-[0_28px_72px_-16px_rgba(6,8,22,0.88),0_0_32px_-8px_rgba(232,201,135,0.16),inset_0_1px_0_0_rgba(238,235,218,0.16)]'
+          : 'cursor-pointer border-ivory/14 bg-gradient-to-b from-indigo-900/80 to-indigo-950/90 shadow-[0_18px_48px_-18px_rgba(6,8,22,0.75)] hover:border-ivory/30',
+      )}
+    >
+      {isCenter && <StarBorder />}
 
-        <div className={cn('flex h-full flex-col', featured && 'xl:grid xl:grid-cols-[1fr_1.1fr] xl:gap-10')}>
-          <ProjectPreview
-            seed={project.previewSeed}
-            image={project.image}
-            title={project.title}
-            className={cn(featured && 'xl:self-center')}
-          />
+      <ProjectPreview seed={project.previewSeed} image={project.image} title={project.title} />
 
-          <div className={cn('mt-5 flex flex-1 flex-col', featured && 'xl:mt-0 xl:justify-center')}>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide uppercase',
-                  statusStyles[project.status],
-                )}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                {project.statusLabel}
-              </span>
-            </div>
-
-            <h3
-              id={`project-${project.id}-title`}
-              className={cn('mt-3 font-display text-2xl text-ivory', featured && 'xl:text-4xl')}
-            >
-              {project.title}
-            </h3>
-            <p className="mt-1 text-sm text-ivory-faint">{project.tagline}</p>
-            <p className="mt-4 text-[15px] leading-relaxed text-ivory-dim">{project.description}</p>
-
-            {project.features.length > 0 && (
-              <ul className="mt-5 space-y-2">
-                {project.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 text-sm text-ivory-dim">
-                    <Check size={15} className="mt-0.5 shrink-0 text-ivory/50" aria-hidden="true" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
+      <div className="mt-4 flex flex-1 flex-col">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-wide uppercase',
+              project.statusLabel === 'Hackathon Prototype'
+                ? 'border-[#E8D2B5]/45 bg-[#590907]/40 text-ivory'
+                : statusStyles[project.status],
             )}
-
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies and topics">
-              {project.tech.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-full border border-ivory/10 bg-ivory/[0.03] px-3 py-1 font-mono text-[11px] text-ivory/70"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-
-            {project.caveat && <p className="mt-4 text-xs text-ivory-faint italic">{project.caveat}</p>}
-
-            {/* Links sit at the bottom of regular cards so rows line up;
-                in the featured layout they stay with the centered content. */}
-            <div className={cn('mt-6 flex flex-1 flex-col justify-end', featured && 'xl:flex-none')}>
-              <ProjectLinks project={project} />
-            </div>
-          </div>
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+            {project.statusLabel}
+          </span>
         </div>
-      </motion.article>
-    </div>
+
+        <h3
+          id={`project-${project.id}-title`}
+          className="mt-3 font-display text-xl leading-snug text-ivory sm:text-2xl"
+        >
+          {project.title}
+        </h3>
+        <p className="mt-0.5 text-xs text-ivory-faint">{project.tagline}</p>
+
+        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ivory-dim">
+          {project.description}
+        </p>
+
+        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies and topics">
+          {visibleTech.map((tech) => (
+            <li
+              key={tech}
+              className="rounded-full border border-ivory/12 bg-ivory/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-ivory/75"
+            >
+              {tech}
+            </li>
+          ))}
+          {extraTechCount > 0 && (
+            <li className="rounded-full border border-ivory/10 px-2 py-0.5 font-mono text-[10px] text-ivory-faint">
+              +{extraTechCount}
+            </li>
+          )}
+        </ul>
+
+        <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-ivory/10 pt-4">
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              tabIndex={isCenter ? 0 : -1}
+              onClick={(event) => {
+                if (!isCenter) {
+                  event.preventDefault();
+                  onSelect();
+                }
+              }}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ivory px-4 py-2 text-xs font-medium text-indigo-950 transition-colors hover:bg-ivory-dim"
+            >
+              Live Demo
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ) : (
+            <button
+              ref={inspectButtonRef}
+              type="button"
+              tabIndex={isCenter ? 0 : -1}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!isCenter) {
+                  onSelect();
+                } else {
+                  onInspect(project, inspectButtonRef.current);
+                }
+              }}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ivory px-4 py-2 text-xs font-medium text-indigo-950 transition-colors hover:bg-ivory-dim"
+            >
+              <Eye size={14} aria-hidden="true" />
+              View Project
+            </button>
+          )}
+
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              tabIndex={isCenter ? 0 : -1}
+              aria-label={`GitHub repository for ${project.title}`}
+              onClick={(event) => {
+                if (!isCenter) {
+                  event.preventDefault();
+                  onSelect();
+                }
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-ivory/25 px-3.5 py-2 text-xs font-medium text-ivory transition-colors hover:border-ivory"
+            >
+              <GithubIcon size={14} />
+              GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

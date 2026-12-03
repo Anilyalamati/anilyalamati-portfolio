@@ -111,17 +111,6 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Desktop custom cursor: hide the native one only where the custom
-     cursor component says it's safe to (see CustomCursor.tsx), and
-     only on devices with a precise pointer. Touch/coarse pointers and
-     reduced-motion users always keep the native cursor. */
-  @media (pointer: fine) {
-    html.custom-cursor-active,
-    html.custom-cursor-active * {
-      cursor: none !important;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -137,7 +126,76 @@
   }
 }
 
+@property --star-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes star-border-orbit {
+  from {
+    --star-angle: 0deg;
+  }
+  to {
+    --star-angle: 360deg;
+  }
+}
+
 @layer utilities {
+  .star-border-ring,
+  .star-border-glow {
+    --star-angle: 0deg;
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: star-border-orbit var(--star-duration, 7.5s) linear infinite;
+    animation-delay: var(--star-delay, 0s);
+    will-change: --star-angle;
+  }
+
+  .star-border-ring {
+    padding: 1.25px;
+    background: conic-gradient(
+      from var(--star-angle) at 50% 50%,
+      transparent 0deg,
+      transparent 245deg,
+      rgba(247, 241, 223, 0.14) 285deg,
+      rgba(232, 201, 135, 0.44) 322deg,
+      rgba(232, 201, 135, 0.88) 345deg,
+      rgba(255, 248, 232, 0.98) 353deg,
+      rgba(232, 201, 135, 0.6) 357deg,
+      transparent 360deg
+    );
+  }
+
+  .star-border-glow {
+    padding: 3px;
+    filter: blur(5px);
+    background: conic-gradient(
+      from var(--star-angle) at 50% 50%,
+      transparent 0deg,
+      transparent 255deg,
+      rgba(247, 241, 223, 0.16) 295deg,
+      rgba(232, 201, 135, 0.45) 334deg,
+      rgba(255, 248, 232, 0.85) 353deg,
+      rgba(232, 201, 135, 0.45) 358deg,
+      transparent 360deg
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star-border-ring,
+    .star-border-glow {
+      animation: none;
+    }
+  }
+
   .text-balance {
     text-wrap: balance;
   }

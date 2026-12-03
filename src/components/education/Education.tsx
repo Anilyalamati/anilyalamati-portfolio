@@ -9,7 +9,7 @@ export function Education() {
   return (
     <section id="education" aria-labelledby="education-heading" className="relative py-28 sm:py-36">
       <Container>
-        <SectionHeading index="04" eyebrow="Education" title="Where this is being built." />
+        <SectionHeading title="Where this is being built." />
 
         <div className="reveal-up flex flex-col gap-8 rounded-2xl border border-ivory/12 bg-ivory/[0.02] p-8 sm:flex-row sm:items-center sm:gap-10 sm:p-10">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-ivory/20 text-ivory">
